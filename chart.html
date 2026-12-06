@@ -36,7 +36,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 main{flex:1;min-height:0;padding:0 10px}
 .card{position:relative;height:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .stage{position:absolute;inset:0}
-#chart{position:absolute;inset:0}
+#chart{position:absolute;inset:0;touch-action:none;-webkit-user-select:none;user-select:none}
+.auto{position:absolute;right:64px;bottom:30px;z-index:4;appearance:none;border:1px solid var(--line);background:rgba(19,21,27,.85);color:var(--mut);font:700 11px var(--mono);width:26px;height:26px;border-radius:7px;cursor:pointer}.auto:active{color:#fff;border-color:#3b4156}
 .legend{position:absolute;left:12px;top:9px;z-index:3;pointer-events:none;font:600 11px var(--mono);color:var(--mut);line-height:1.5;text-shadow:0 0 6px #0e0f13,0 0 3px #0e0f13}
 .legend .l1 b{color:#cfd2da;font-weight:700}.legend .l1 span{color:var(--dim)}
 .legend .l2{font-weight:500;color:#9a9ea9;min-height:16px}
@@ -70,6 +71,7 @@ footer a:hover{color:#fff}
 <main>
   <div class="card">
     <div class="stage" id="stage"><div id="chart"></div></div>
+    <button class="auto" id="btn-auto" title="Auto-fit the price scale (also: double-click the price axis)" aria-label="Auto price scale">A</button>
     <div class="legend"><div class="l1"><b id="lg-sym">SPY</b> <span id="lg-tf">3m</span> <span>GEX</span> <b id="lg-px">—</b></div><div class="l2" id="lg-ohlc"></div><div class="l2 ema"><i style="color:#4f8dff">EMA 9</i> &nbsp;<i style="color:#ec6a96">EMA 21</i></div></div>
   </div>
 </main>

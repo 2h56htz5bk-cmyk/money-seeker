@@ -6,7 +6,7 @@
   var UP = "#5f8ec9", DOWN = "#d5d6da";
   var TICKERS = ["SPX", "SPY", "QQQ"], TFS = [1, 3, 5, 15];
   var st = { t: "SPY", tf: 3, bub: true, lvl: true };
-  var candles = {}, levels = null, chart, cs, e9, e21, overlay, lines = [], pmLine = null, off = 0, cur = null;
+  var manual = null, candles = {}, levels = null, chart, cs, e9, e21, overlay, lines = [], pmLine = null, off = 0, cur = null;
 
   // Seconds to add so the UTC time axis reads America/New_York.
   function etOffset(unix) {
@@ -51,16 +51,51 @@
       layout: { background: { type: LWC.ColorType.Solid, color: "rgba(0,0,0,0)" }, textColor: "#8b8f9a", fontFamily: '"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace', fontSize: 11 },
       grid: { vertLines: { color: "rgba(255,255,255,0.035)" }, horzLines: { color: "rgba(255,255,255,0.045)" } },
       crosshair: { mode: LWC.CrosshairMode.Normal, vertLine: { color: "rgba(160,165,180,.45)", width: 1, style: LWC.LineStyle.Dashed, labelBackgroundColor: "#2b2f3a" }, horzLine: { color: "rgba(160,165,180,.45)", width: 1, style: LWC.LineStyle.Dashed, labelBackgroundColor: "#2b2f3a" } },
-      rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.07, bottom: 0.09 }, minimumWidth: 58 },
+      rightPriceScale: { borderVisible: false, scaleMargins: { top: 0, bottom: 0 }, minimumWidth: 58 },
       timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: 9, barSpacing: 9, minBarSpacing: 1.5, fixLeftEdge: true },
-      handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
-      handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: true },
+      handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: true },
+      handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: { time: true, price: false } },
       autoSize: true,
     });
-    cs = chart.addCandlestickSeries({ upColor: UP, downColor: DOWN, borderUpColor: UP, borderDownColor: DOWN, wickUpColor: UP, wickDownColor: DOWN, borderVisible: false, priceLineVisible: false, priceLineColor: "#dfe1e6", priceFormat: { type: "price", precision: 2, minMove: 0.01 } });
+    cs = chart.addCandlestickSeries({ upColor: UP, downColor: DOWN, borderUpColor: UP, borderDownColor: DOWN, wickUpColor: UP, wickDownColor: DOWN, borderVisible: false, priceLineVisible: false, priceLineColor: "#dfe1e6", priceFormat: { type: "price", precision: 2, minMove: 0.01 },
+      autoscaleInfoProvider: function (orig) {
+        if (manual) return { priceRange: { minValue: manual.lo, maxValue: manual.hi } };
+        var r = orig(); if (!r) return r;
+        var sp = (r.priceRange.maxValue - r.priceRange.minValue) || r.priceRange.maxValue * 0.002;
+        r.priceRange.maxValue += sp * 0.1; r.priceRange.minValue -= sp * 0.09; return r;
+      } });
     var lo = { lineWidth: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false, priceFormat: { type: "price", precision: 2, minMove: 0.01 } };
     e9 = chart.addLineSeries(Object.assign({ color: "#4f8dff" }, lo));
     e21 = chart.addLineSeries(Object.assign({ color: "#ec6a96" }, lo));
+    window.__chart = { chart: chart, cs: null };
+    var ab = document.getElementById("btn-auto");
+    window.__chart.cs = cs; window.__chart.getManual = function () { return manual; };
+    function setManual(m) { manual = m; chart.applyOptions({}); if (overlay) overlay.redraw(); }
+    window.__chart.setManual = setManual;
+    if (ab) ab.onclick = function () { setManual(null); };
+    // TradingView-style vertical control. Lightweight Charts only pans vertically with autoscale off, so we own the manual price range:
+    // drag in the plot = pan up/down, drag the price axis = stretch/squeeze, double-tap the axis or press "A" = autoscale again.
+    (function () {
+      var el = $("chart"), g = null, downs = 0, lastAxisTap = 0;
+      el.addEventListener("pointerdown", function (e) {
+        downs++; if (downs > 1) { g = null; return; }
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        var r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, H = chart.paneSize().height, aw = chart.priceScale("right").width();
+        if (y > H) return;
+        var hi = cs.coordinateToPrice(0), lo = cs.coordinateToPrice(H); if (hi == null || lo == null || !(hi > lo)) return;
+        var axis = x > el.clientWidth - aw;
+        if (axis) { var now = performance.now(); if (now - lastAxisTap < 380) { setManual(null); lastAxisTap = 0; return; } lastAxisTap = now; }
+        g = { x: x, y: y, lo: lo, hi: hi, H: H, axis: axis, active: false };
+      }, true);
+      window.addEventListener("pointermove", function (e) {
+        if (!g) return; var r = el.getBoundingClientRect(), dx = e.clientX - r.left - g.x, dy = e.clientY - r.top - g.y;
+        if (g.axis) { if (Math.abs(dy) < 3) return; var c0 = (g.hi + g.lo) / 2, h0 = (g.hi - g.lo) / 2, h1 = h0 * Math.exp(dy / (g.H * 0.45)); setManual({ lo: c0 - h1, hi: c0 + h1 }); return; }
+        if (!g.active && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 0.35) g.active = true;
+        if (g.active) { var dp = (dy / g.H) * (g.hi - g.lo); setManual({ lo: g.lo + dp, hi: g.hi + dp }); }
+      }, true);
+      var up = function () { downs = Math.max(0, downs - 1); g = null; };
+      window.addEventListener("pointerup", up, true); window.addEventListener("pointercancel", up, true);
+    })();
     overlay = GexBubbles.create({ chart: chart, series: cs, container: $("chart"), timeOffset: 0 });
     chart.subscribeCrosshairMove(function (p) {
       var d = p && p.seriesData && p.seriesData.get(cs);
@@ -99,6 +134,7 @@
     var w = $("chart").clientWidth, want = Math.max(36, Math.min(Math.floor(w / 7), 400));
     var n = shifted.length, perDay = Math.round(390 / st.tf);
     want = Math.min(want, perDay + 2);
+    manual = null;
     chart.timeScale().setVisibleLogicalRange({ from: n - want, to: n + 15 });
     $("lg-sym").textContent = st.t; $("lg-tf").textContent = st.tf + "m"; $("lg-px").textContent = fmt(last.close);
     $("hd-title").textContent = st.t + " " + st.tf + "m GEX " + fmt(last.close);

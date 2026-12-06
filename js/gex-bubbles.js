@@ -8,8 +8,8 @@
  * Mount: <div class="stage" style="position:relative">
  *          <div id="chart" style="position:absolute;inset:0"></div>   <- LWC goes here,
  *        </div>                                                          background transparent
- * The overlay inserts its own <canvas> as the first child of the container's
- * parent (z-index 0) and lifts the container to z-index 1.
+ * v2: no extra <canvas> any more - the bubbles are a series primitive painted by the chart itself (needs LWC >= 4.1),
+ * so they stay glued during pan / zoom / pinch / axis drags / autoscale.
  *
  * const overlay = GexBubbles.create({ chart, series, container, timeOffset });
  * overlay.setData({ snapshots, spot, marks: [{price,label,color}] });  // schema: README.md
@@ -62,47 +62,22 @@
     };
   }
 
+  /* v2: the bubbles are a Lightweight Charts SERIES PRIMITIVE (needs lightweight-charts >= 4.1). They are painted by the
+   * chart's own renderer, in the same paint as the candles (zOrder "bottom" = behind them), so panning, wheel zoom, pinch,
+   * axis drags and autoscale can never leave them out of sync with the strikes (the old overlay <canvas> + polling is gone). */
   function create(opts) {
-    var chart = opts.chart, series = opts.series, container = opts.container;
+    var chart = opts.chart, series = opts.series;
     var timeOffset = opts.timeOffset || 0;
     var state = { bubbles: true, tags: true };
-    var snaps = [], marks = [], tagYs = [], maxAbs = 1, raf = 0, destroyed = false;
-    var canvas = document.createElement("canvas");
-    canvas.setAttribute("aria-hidden", "true");
-    canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0";
-    var host = container.parentElement;
-    if (getComputedStyle(host).position === "static") host.style.position = "relative";
-    container.style.zIndex = "1";
-    host.insertBefore(canvas, host.firstChild);
-
-    function schedule() {
-      if (destroyed || raf) return;
-      raf = requestAnimationFrame(function () { raf = 0; draw(); });
-    }
-
-    function pane() {
-      var w = container.clientWidth, h = container.clientHeight;
-      var pw = 0, th = 0;
-      try { pw = chart.priceScale("right").width(); } catch (e) {}
-      try { th = chart.timeScale().height(); } catch (e) {}
-      return { w: w, h: h, pw: w - pw, ph: h - th };
-    }
+    var snaps = [], marks = [], tagYs = [], maxAbs = 1, requestUpdate = null, destroyed = false;
 
     function ellipse(ctx, x, y, rx, ry) {
       ctx.beginPath();
       ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
     }
 
-    function draw() {
-      if (destroyed) return;
-      var p = pane();
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      if (canvas.width !== Math.round(p.w * dpr) || canvas.height !== Math.round(p.h * dpr)) {
-        canvas.width = Math.round(p.w * dpr); canvas.height = Math.round(p.h * dpr);
-      }
-      var ctx = canvas.getContext("2d");
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, p.w, p.h);
+    function draw(ctx, W, H) {
+      var p = { w: W, h: H, pw: W, ph: H };   // the primitive context already covers just the plot area (price/time axes excluded)
       if (!snaps.length || p.pw < 10 || p.ph < 10) return;
 
       var ts = chart.timeScale();
@@ -203,32 +178,22 @@
       ctx.restore();
     }
 
-    // The price scale autoscales AFTER the visible range changes, with no event of its own.
-    // So after any change (and during pointer/wheel interaction) watch the price->pixel
-    // mapping for a short window and redraw only when it actually moved.
-    var sig = "", watchUntil = 0, watching = false;
-    function signature() {
-      var ts = chart.timeScale(), a = series.coordinateToPrice(0), b = series.coordinateToPrice(container.clientHeight - 1);
-      var r = ts.getVisibleLogicalRange();
-      return a + "|" + b + "|" + (r ? r.from + ":" + r.to : "") + "|" + container.clientWidth + "x" + container.clientHeight;
-    }
-    function watch(ms) {
-      watchUntil = Math.max(watchUntil, performance.now() + ms);
-      if (watching || destroyed) return;
-      watching = true;
-      (function tick() {
-        if (destroyed) return;
-        var s2 = signature();
-        if (s2 !== sig) { sig = s2; draw(); }
-        if (performance.now() < watchUntil) requestAnimationFrame(tick); else watching = false;
-      })();
-    }
-    function onRange() { schedule(); watch(250); }
-    ["pointerdown", "pointermove", "pointerup", "wheel", "touchmove"].forEach(function (ev) {
-      container.addEventListener(ev, function () { watch(350); }, { passive: true });
-    });
-    chart.timeScale().subscribeVisibleLogicalRangeChange(onRange);
-    var ro = new ResizeObserver(schedule); ro.observe(container);
+
+    var prim = {
+      attached: function (p) { requestUpdate = p.requestUpdate; },
+      detached: function () { requestUpdate = null; },
+      updateAllViews: function () {},
+      paneViews: function () {
+        return [{
+          zOrder: function () { return "bottom"; },
+          renderer: function () {
+            return { draw: function (target) { target.useMediaCoordinateSpace(function (sc) { draw(sc.context, sc.mediaSize.width, sc.mediaSize.height); }); } };
+          },
+        }];
+      },
+    };
+    series.attachPrimitive(prim);
+    function schedule() { if (!destroyed && requestUpdate) requestUpdate(); }
 
     return {
       setData: function (d) {
@@ -236,16 +201,11 @@
         marks = (d && d.marks) || [];
         maxAbs = 1;
         snaps.forEach(function (s) { s.strikes.forEach(function (r) { if (Math.abs(r.gex) > maxAbs) maxAbs = Math.abs(r.gex); }); });
-        schedule(); watch(1500);
+        schedule();
       },
       setOptions: function (o) { for (var k in o) state[k] = o[k]; schedule(); },
-      redraw: function () { schedule(); watch(1000); },
-      destroy: function () {
-        destroyed = true; if (raf) cancelAnimationFrame(raf);
-        try { chart.timeScale().unsubscribeVisibleLogicalRangeChange(onRange); } catch (e) {}
-        ro.disconnect(); canvas.remove();
-      },
-      canvas: canvas,
+      redraw: schedule,
+      destroy: function () { destroyed = true; try { series.detachPrimitive(prim); } catch (e) {} },
     };
   }
 
