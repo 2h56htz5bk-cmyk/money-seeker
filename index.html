@@ -190,29 +190,10 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:24px;back
 .copy{color:var(--dim);font-size:13px}
 
 
-/* chart */
-.chart-shell{margin-top:36px;border-radius:16px;padding:1px;
-  background:linear-gradient(180deg,rgba(74,168,255,.55),rgba(255,255,255,.05));
-  box-shadow:0 30px 90px -30px rgba(26,140,255,.55)}
-.chart-in{border-radius:15px;overflow:hidden;background:#0c1018;border:1px solid var(--line)}
-.chart-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#171e2c,#121825)}
-.chart-tabs{display:flex;gap:6px}
-.chart-tabs button{appearance:none;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--muted);font-weight:700;font-size:13px;padding:7px 14px;border-radius:9px;cursor:pointer;font-family:inherit}
-.chart-tabs button[aria-selected="true"]{background:linear-gradient(180deg,#3a9dff,var(--blue));color:#fff;border-color:transparent}
-.demo-badge{margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fef3a0;border:1px dashed rgba(253,224,71,.45);border-radius:999px;padding:4px 10px;white-space:nowrap}
-.chart-meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 14px 4px;flex-wrap:wrap}
-.chart-meta .spot{font-size:18px;font-weight:800;letter-spacing:-.02em}
-.chart-meta .spot #chart-ticker{margin-right:8px}
-.chart-meta .stamp{font-size:12px;color:var(--dim)}
-.chart-canvas{height:360px;width:100%;position:relative}
-.chart-error{color:var(--muted);font-size:14px;padding:40px 16px;text-align:center}
-.chart-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px 12px}
-.chart-legend .item{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.chart-legend .sw{width:9px;height:9px;border-radius:2px;flex:none}
-.chart-legend .px{margin-left:auto;font-variant-numeric:tabular-nums;color:#fff}
-.chart-note{font-size:13px;color:var(--dim);padding:0 14px 14px}
-.gex-key{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:2px 14px 10px;font-size:12px;color:var(--muted)}
-.gex-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+/* chart preview */
+.cprev{display:block;max-width:340px;margin:36px auto 0;border-radius:22px;padding:1px;background:linear-gradient(180deg,rgba(74,168,255,.55),rgba(255,255,255,.05));box-shadow:0 30px 90px -30px rgba(26,140,255,.55);transition:transform .2s}
+.cprev:hover{transform:translateY(-3px)}
+.cprev img{border-radius:21px;width:100%;height:auto;background:#0b0c10}
 .ladder-in img{width:100%;height:auto;object-fit:cover;object-position:top center}
 
 /* ---------- breakpoints ---------- */
@@ -220,8 +201,6 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:24px;back
   .cta{flex-direction:row}
   .grid{grid-template-columns:repeat(2,1fr)}
   .lv{grid-template-columns:repeat(2,1fr)}
-  .chart-legend{grid-template-columns:repeat(3,1fr)}
-  .chart-canvas{height:420px}
 }
 @media (max-width:559px){
   .hero-shot-d .bar .url{font-size:11px}
@@ -245,8 +224,6 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:24px;back
   .band{padding:64px 40px}
   .foot{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center}
   .foot .disc,.foot .copy{flex-basis:100%}
-  .chart-canvas{height:480px}
-  .chart-legend{grid-template-columns:repeat(5,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -264,11 +241,11 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:24px;back
     <nav class="links" aria-label="Primary">
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
-      <a href="#chart">Chart</a>
+      <a href="chart.html">Chart</a>
       <a href="#pricing">Pricing</a>
       <a href="#discord">Discord</a>
     </nav>
-    <a class="btn btn-primary btn-sm" href="#chart">Launch App</a>
+    <a class="btn btn-primary btn-sm" href="chart.html">Launch App</a>
   </div>
 </header>
 
@@ -291,7 +268,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:24px;back
       <a class="btn btn-discord" href="#discord">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 -.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7ZM8.5 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>
         Join the Discord</a>
-      <a class="btn btn-ghost" href="#chart">Open the chart
+      <a class="btn btn-ghost" href="chart.html">Open the chart
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
 
@@ -403,37 +380,21 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:24px;back
 </section>
 
 
-<!-- CHART -->
+<!-- CHART PREVIEW -->
 <section id="chart">
   <div class="wrap">
     <div class="center">
-      <span class="eyebrow">Interactive demo</span>
-      <h2>Open the <span class="grad">chart</span></h2>
-      <p class="lead">Gamma bubbles on SPX, SPY and QQQ — the Trinity — with King, walls, Flip and Chud Nodes marked on the price.</p>
+      <span class="eyebrow">The chart</span>
+      <h2>Dealer positioning, <span class="grad">at every strike</span></h2>
+      <p class="lead">Real candles for SPX, SPY and QQQ with gamma bubbles behind the price: a glowing King row, amber call-side strikes and violet put-side strikes. Full screen, pinch to zoom.</p>
     </div>
-    <div class="chart-shell">
-      <div class="chart-in">
-        <div class="chart-toolbar">
-          <div class="chart-tabs" role="tablist" aria-label="Ticker">
-            <button type="button" role="tab" aria-selected="true" data-ticker="SPX">SPX</button>
-            <button type="button" role="tab" aria-selected="false" data-ticker="SPY">SPY</button>
-            <button type="button" role="tab" aria-selected="false" data-ticker="QQQ">QQQ</button>
-          </div>
-          <span class="demo-badge">Demo data</span>
-        </div>
-        <div class="chart-meta">
-          <div class="spot"><span id="chart-ticker">SPX</span> <b id="chart-spot">—</b></div>
-          <div class="stamp" id="chart-stamp">Example session · not live</div>
-        </div>
-        <div id="gex-chart" class="chart-canvas" role="img" aria-label="Demo GEX bubble chart for the Trinity"></div>
-        <div class="gex-key" aria-hidden="true">
-          <span><i style="background:#22c55e"></i>Positive GEX</span>
-          <span><i style="background:#ef4444"></i>Negative GEX</span>
-          <span>Bubble size = |gamma|</span>
-        </div>
-        <div class="chart-legend" id="chart-legend"></div>
-        <p class="chart-note">This chart uses example/demo data so you can see how the overlay works. It is not live market data.</p>
-      </div>
+    <a class="cprev" href="chart.html" aria-label="Open the Chud Seeker chart">
+      <img src="chart_preview.jpg" width="600" height="1300" alt="Chud Seeker chart on a phone: SPY 3 minute candles with gold King bubbles, amber and violet gamma rows, EMA 9 and 21 lines" loading="lazy">
+    </a>
+    <div class="center" style="margin-top:28px">
+      <a class="btn btn-primary" href="chart.html">Open the chart
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <p class="lead" style="font-size:13px;margin-top:12px">Candles are real (Dec 3-4, 2026). GEX levels shown are demo data, not live.</p>
     </div>
   </div>
 </section>
@@ -492,7 +453,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:24px;back
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Live GEX chart overlay</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Heatmap ladders</li>
         </ul>
-        <a class="btn btn-primary" href="#chart">Open the chart</a>
+        <a class="btn btn-primary" href="chart.html">Open the chart</a>
       </div>
       <div class="plan">
         <h3>Elite</h3>
@@ -521,7 +482,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:24px;back
         <a class="btn btn-discord" href="#discord" title="Discord invite link goes here">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 -.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7ZM8.5 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>
           Join the Discord</a>
-        <a class="btn btn-ghost" href="#chart">Launch App</a>
+        <a class="btn btn-ghost" href="chart.html">Launch App</a>
       </div>
     </div>
   </div>
@@ -561,7 +522,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:24px;back
   <div class="wrap foot">
     <img src="wb_logo_dark.png" alt="WealthBros">
     <nav aria-label="Footer">
-      <a href="#features">Features</a><a href="#how">How it works</a><a href="#chart">Chart</a><a href="#pricing">Pricing</a><a href="#discord">Discord</a><a href="#chart">Launch App</a>
+      <a href="#features">Features</a><a href="#how">How it works</a><a href="chart.html">Chart</a><a href="#pricing">Pricing</a><a href="#discord">Discord</a><a href="chart.html">Launch App</a>
     </nav>
     <p class="disc"><strong>Not financial advice. For educational purposes only.</strong> Options and trading involve substantial risk. GEX levels are estimates based on delayed public data and may be inaccurate or change without notice.</p>
     <p class="copy">© 2026 WealthBros. Chud Seeker is a WealthBros product.</p>
@@ -569,8 +530,5 @@ footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:24px;back
 </footer>
 
 
-<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" defer></script>
-<script src="js/gex-bubbles.js" defer></script>
-<script src="js/chart-app.js" defer></script>
 </body>
 </html>

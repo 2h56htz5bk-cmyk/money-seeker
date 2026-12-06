@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0b0c10">
+<title>Chud Seeker Chart · Dealer positioning at every strike</title>
+<meta name="description" content="Chud Seeker GEX chart for SPX, SPY and QQQ: real candles with dealer gamma bubbles at every significant strike (demo levels).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0c10;--card:#0e0f13;--line:#23262e;--mut:#8b8f9a;--dim:#5d616c;--gold:#ffcc33;--blue:#1a8cff;--blue2:#4aa8ff;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:#fff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:radial-gradient(900px 260px at 15% -60px,rgba(70,50,140,.38),transparent 70%),radial-gradient(700px 240px at 100% -80px,rgba(26,140,255,.16),transparent 70%),var(--bg)}
+a{color:inherit;text-decoration:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 8px;flex:none}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:22px;letter-spacing:-.02em;line-height:1}
+.logo svg{width:30px;height:30px;flex:none;border-radius:8px;background:#12182a;border:1px solid #243255;padding:5px}
+.logo b{color:var(--gold);font-weight:800}
+.hd-r{text-align:right;line-height:1.25;min-width:0}
+.hd-r .t1{font-weight:800;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.hd-r .t2{font-family:var(--mono);font-size:11px;color:var(--mut);white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:2px 16px 8px;flex:none}
+.bar::-webkit-scrollbar{display:none}
+.grp{display:flex;gap:2px;background:#13151b;border:1px solid var(--line);border-radius:9px;padding:2px;flex:none}
+.grp button,.tg{appearance:none;border:0;background:transparent;color:var(--mut);font:600 11.5px var(--mono);padding:5px 8px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.grp button[aria-pressed="true"]{background:#262a35;color:#fff}
+.tg{background:#13151b;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-family:Inter,sans-serif;font-size:11.5px}
+.tg[aria-pressed="true"]{color:#fff;border-color:#3b4156;box-shadow:inset 0 0 0 1px rgba(255,204,51,.35)}
+.tg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#3b4156;vertical-align:0}
+.tg[aria-pressed="true"] i{background:var(--gold);box-shadow:0 0 8px rgba(255,204,51,.8)}
+.badge{margin-left:auto;font:700 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#f3d77a;border:1px dashed rgba(255,204,51,.4);border-radius:999px;padding:4px 9px;white-space:nowrap;flex:none}
+main{flex:1;min-height:0;padding:0 10px}
+.card{position:relative;height:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stage{position:absolute;inset:0}
+#chart{position:absolute;inset:0}
+.legend{position:absolute;left:12px;top:9px;z-index:3;pointer-events:none;font:600 11px var(--mono);color:var(--mut);line-height:1.5;text-shadow:0 0 6px #0e0f13,0 0 3px #0e0f13}
+.legend .l1 b{color:#cfd2da;font-weight:700}.legend .l1 span{color:var(--dim)}
+.legend .l2{font-weight:500;color:#9a9ea9;min-height:16px}
+.legend .ema i{font-style:normal}
+.err{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px;text-align:center;padding:24px}
+footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px 10px;font-size:11px;color:var(--mut);flex:none}
+footer .r{white-space:nowrap;display:flex;align-items:center;gap:6px;color:#d6d8de;font-weight:700}
+footer .r i{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+footer a:hover{color:#fff}
+.brk{display:none}@media (max-width:620px){.brk{display:block;flex-basis:100%;height:0}.badge{margin-left:auto}}
+@media (max-height:520px){header{padding:6px 14px 4px}.logo{font-size:17px}.logo svg{width:24px;height:24px;padding:4px}.hd-r .t1{font-size:13px}.bar{padding:0 14px 5px}.grp button,.tg{padding:4px 8px}.badge{padding:3px 8px}footer{padding:4px 14px 5px}main{padding:0 8px}}
+@media (min-width:900px){header{padding:16px 24px 10px}.bar{padding:2px 24px 10px}main{padding:0 20px}footer{padding:10px 24px 14px}.logo{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="./" aria-label="Chud Seeker home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1a8cff"/><stop offset="1" stop-color="#6bb8ff"/></linearGradient></defs><rect x="2" y="13" width="5" height="9" rx="1.2" fill="url(#g)"/><rect x="9.5" y="8" width="5" height="14" rx="1.2" fill="url(#g)"/><rect x="17" y="2" width="5" height="20" rx="1.2" fill="url(#g)"/></svg>
+    <span>Chud<b>Seeker</b></span>
+  </a>
+  <div class="hd-r"><div class="t1" id="hd-title">SPY 3m GEX</div><div class="t2" id="hd-time">Loading…</div></div>
+</header>
+<div class="bar">
+  <div class="grp" id="tabs" role="tablist" aria-label="Ticker"><button data-t="SPX">SPX</button><button data-t="SPY">SPY</button><button data-t="QQQ">QQQ</button></div>
+  <div class="grp" id="tfs" role="group" aria-label="Timeframe"><button data-tf="1">1m</button><button data-tf="3">3m</button><button data-tf="5">5m</button><button data-tf="15">15m</button></div>
+  <span class="brk"></span>
+  <button class="tg" id="tg-bub" aria-pressed="true"><i></i>Bubbles</button>
+  <button class="tg" id="tg-lvl" aria-pressed="true"><i></i>Levels</button>
+  <span class="badge" title="Candles are real; GEX levels are example data">Demo levels</span>
+</div>
+<main>
+  <div class="card">
+    <div class="stage" id="stage"><div id="chart"></div></div>
+    <div class="legend"><div class="l1"><b id="lg-sym">SPY</b> <span id="lg-tf">3m</span> <span>GEX</span> <b id="lg-px">—</b></div><div class="l2" id="lg-ohlc"></div><div class="l2 ema"><i style="color:#4f8dff">EMA 9</i> &nbsp;<i style="color:#ec6a96">EMA 21</i></div></div>
+  </div>
+</main>
+<footer>
+  <span>Dealer positioning, live at every strike. <span style="color:var(--dim)">· Real candles, demo GEX levels.</span></span>
+  <span class="r"><i></i><a href="./">Chud Seeker</a></span>
+</footer>
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<script src="js/gex-bubbles.js"></script>
+<script src="js/chart-page.js"></script>
+</body>
+</html>
